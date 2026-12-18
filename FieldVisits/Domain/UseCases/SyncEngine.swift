@@ -17,6 +17,7 @@ actor SyncEngine {
 
     private var isRunning = false
     private var rerunRequested = false
+    private var forceRequested = false
 
     init(
         repository: VisitRepository,
@@ -44,19 +45,28 @@ actor SyncEngine {
     /// Uploads every due visit. Calls made while a pass is running are folded
     /// into one extra pass, so a visit saved mid-sync is never missed.
     /// `onChange` runs after each visit's state is written.
+    /// - Parameter retryFailedNow: when the person asks to sync, failed visits
+    ///   are tried straight away instead of waiting for their backoff.
     @discardableResult
-    func syncDueVisits(onChange: @Sendable () async -> Void = {}) async throws -> Report {
+    func syncDueVisits(
+        retryFailedNow: Bool = false,
+        onChange: @Sendable () async -> Void = {}
+    ) async throws -> Report {
         if isRunning {
             rerunRequested = true
+            forceRequested = forceRequested || retryFailedNow
             return Report()
         }
         isRunning = true
         defer { isRunning = false }
 
         var total = Report()
+        var force = retryFailedNow
         repeat {
             rerunRequested = false
-            let pass = try await runPass(onChange: onChange)
+            let pass = try await runPass(retryFailedNow: force, onChange: onChange)
+            force = forceRequested
+            forceRequested = false
             total.synced += pass.synced
             total.failed += pass.failed
             total.skippedOffline = pass.skippedOffline
@@ -72,15 +82,17 @@ actor SyncEngine {
             .min()
     }
 
-    private func runPass(onChange: @Sendable () async -> Void) async throws -> Report {
+    private func runPass(retryFailedNow: Bool, onChange: @Sendable () async -> Void) async throws -> Report {
         var report = Report()
         guard connectivity.isOnline else {
             report.skippedOffline = true
             return report
         }
 
-        let due = try await repository.unsyncedVisits()
-            .filter { $0.sync.isDue(at: clock.now()) }
+        let now = clock.now()
+        let due = try await repository.unsyncedVisits().filter {
+            $0.sync.isDue(at: now) || (retryFailedNow && $0.sync.status == .failed)
+        }
 
         for var visit in due {
             guard connectivity.isOnline else {

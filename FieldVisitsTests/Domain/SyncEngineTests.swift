@@ -115,4 +115,19 @@ struct SyncEngineTests {
         try await engine.syncDueVisits()
         #expect(await repository.visit(stuck.id)?.sync.status == .synced)
     }
+
+    @Test("Sync now retries a failed visit without waiting for its backoff")
+    func manualSyncSkipsBackoff() async throws {
+        let visit = Visit.sample()
+        let repository = InMemoryVisitRepository([visit])
+        let uploader = ScriptedUploader(results: [false, true])
+        let engine = makeEngine(repository: repository, uploader: uploader)
+
+        try await engine.syncDueVisits()                         // fails, next try in 2s
+        try await engine.syncDueVisits()                         // automatic: still waiting
+        #expect(await uploader.uploadedIDs.count == 1)
+
+        try await engine.syncDueVisits(retryFailedNow: true)     // the person asked: try now
+        #expect(await repository.visit(visit.id)?.sync.status == .synced)
+    }
 }
