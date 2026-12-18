@@ -60,3 +60,9 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Local build output and macOS files
+build/
+DerivedData/
+*.xcresult
+.DS_Store
