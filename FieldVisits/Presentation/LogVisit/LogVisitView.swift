@@ -52,23 +52,39 @@ struct LogVisitView: View {
             .background(Palette.background)
             .navigationTitle("New visit")
             .navigationBarTitleDisplayMode(.inline)
+            .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                // While typing, the keyboard pushes the bottom bar up over the
+                // form, so Save moves to the navigation bar instead.
+                if isEditing {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save", action: save)
+                            .fontWeight(.semibold)
+                            .disabled(!viewModel.canSave)
+                    }
+                }
             }
             .safeAreaInset(edge: .bottom) {
-                BottomActionBar {
-                    Button("Save visit") {
-                        Task {
-                            if await viewModel.save() { dismiss() }
-                        }
+                if !isEditing {
+                    BottomActionBar {
+                        Button("Save visit", action: save)
+                            .buttonStyle(PrimaryButtonStyle())
+                            .disabled(!viewModel.canSave)
                     }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(!viewModel.canSave)
                 }
             }
             .onAppear { focusedField = .shop }
+        }
+    }
+
+    private var isEditing: Bool { focusedField != nil }
+
+    private func save() {
+        Task {
+            if await viewModel.save() { dismiss() }
         }
     }
 }
