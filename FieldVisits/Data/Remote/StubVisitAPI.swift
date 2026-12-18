@@ -5,7 +5,7 @@ import Foundation
 actor StubVisitAPI: VisitUploading {
     struct Settings: Equatable, Sendable {
         /// 0…1: share of requests that fail.
-        var failureRate: Double = 0.25
+        var failureRate: Double = 0.3
         var latency: Duration = .milliseconds(1200)
     }
 
