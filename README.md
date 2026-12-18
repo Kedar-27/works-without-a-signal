@@ -6,9 +6,16 @@ Every visit is saved on the phone first and synced to a server when there is
 signal, with automatic retries.
 
 <p>
+  <img src="docs/demo.gif" width="260" alt="Recording of the full flow: log a visit, go offline, log another, come back online, then a failing server with retries">
   <img src="docs/screenshots/today-light.png" width="260" alt="Today screen, light mode">
   <img src="docs/screenshots/today-dark.png" width="260" alt="Today screen, dark mode">
 </p>
+
+The recording (sped up about 4×) shows the whole flow: log a visit online and
+it syncs; turn on *Pretend offline* and a new visit stays **Waiting**; turn it
+off and it syncs by itself; set the fake server to fail every time and a visit
+shows **Failed** with a retry countdown; let the server recover and press
+**Sync now**, and everything ends **Synced**.
 
 ## Run it
 
@@ -136,7 +143,7 @@ light and dark.
 - **Shop photo** (the optional stretch): save the image file on the phone and
   upload it as its own step after the visit syncs.
 - Edit and delete a visit before it syncs; a history view for past days.
-- A UI test for the offline flow, and a short screen recording.
+- A UI test for the offline flow.
 
 ## One thing I'd change
 
@@ -149,8 +156,8 @@ clean.
 
 ## Where I stopped
 
-All of the core is done. Of the stretches, the sync and retry tests are done;
-the shop photo and the screen recording are not.
+All of the core is done. Of the stretches, the sync and retry tests and the
+screen recording (top of this page) are done; the shop photo is not.
 
 ## Working conventions
 
