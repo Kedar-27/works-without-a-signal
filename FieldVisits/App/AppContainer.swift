@@ -6,7 +6,9 @@ import SwiftData
 @MainActor
 final class AppContainer {
     let syncCoordinator: SyncCoordinator
+    #if DEBUG
     let debugPanel: DebugPanelModel
+    #endif
 
     private let repository: VisitRepository
     private let clock: DateProviding = SystemClock()
@@ -32,9 +34,11 @@ final class AppContainer {
 
         self.repository = repository
         self.syncCoordinator = coordinator
+        #if DEBUG
         self.debugPanel = DebugPanelModel(connectivity: connectivity, api: api) {
             await coordinator.syncNow(userInitiated: true)
         }
+        #endif
     }
 
     func makeTodayViewModel() -> TodayViewModel {

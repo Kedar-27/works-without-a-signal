@@ -3,7 +3,9 @@ import SwiftUI
 struct TodayView: View {
     @State private var viewModel: TodayViewModel
     @State private var isLogging = false
+    #if DEBUG
     @State private var isShowingDebug = false
+    #endif
 
     private let container: AppContainer
     private var coordinator: SyncCoordinator { container.syncCoordinator }
@@ -71,9 +73,11 @@ struct TodayView: View {
             .sheet(isPresented: $isLogging) {
                 LogVisitView(viewModel: container.makeLogVisitViewModel())
             }
+            #if DEBUG
             .sheet(isPresented: $isShowingDebug) {
                 DebugPanelView(model: container.debugPanel)
             }
+            #endif
             .task(id: coordinator.revision) {
                 await viewModel.load()
             }

@@ -1,6 +1,9 @@
 import SwiftUI
 import Observation
 
+// Debug builds only: none of this ships in a Release build.
+#if DEBUG
+
 /// Test-only controls for the fake server and the network, so every sync
 /// state can be seen without turning off the Mac's Wi-Fi.
 @MainActor
@@ -85,3 +88,5 @@ struct DebugPanelView: View {
         .presentationDetents([.medium, .large])
     }
 }
+
+#endif
